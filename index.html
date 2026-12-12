@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas Tarefas — Gerenciador To-Do</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Barra superior com identificação do usuário e nome do aplicativo -->
+        <header class="topbar">
+            <div class="topbar-inner">
+                <div class="user-profile">
+                    <img
+                        src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='50' fill='%23E2E8F0'/><circle cx='50' cy='38' r='18' fill='%23475569'/><path d='M20 86c4-18 18-26 30-26s26 8 30 26' fill='%23475569'/></svg>"
+                        alt="Foto de perfil de Mariana Costa"
+                        class="user-avatar"
+                    >
+                    <div class="user-info">
+                        <span class="user-greeting">Bom dia,</span>
+                        <div class="user-identity">
+                            <strong class="user-name">Mariana Costa</strong>
+                            <span class="user-email">mariana.costa@gmail.com</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="app-brand" aria-label="Nome do aplicativo">
+                    <i class="fa-solid fa-check-double" aria-hidden="true"></i>
+                    <span class="app-brand-text">TaskFlow</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Conteúdo principal -->
+        <main class="main-content">
+            <section class="page-header">
+                <div class="page-title-group">
+                    <h1 class="page-title">Minhas Tarefas</h1>
+                    <p class="page-subtitle">Organizadas cronologicamente: atrasadas em destaque e vencimentos próximos primeiro.</p>
+                </div>
+                <button type="button" id="btnOpenAddModal" class="btn-primary-pill">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                    <span>Adicionar tarefa</span>
+                </button>
+            </section>
+
+            <!-- Indicadores de resumo -->
+            <section class="stats-grid" aria-label="Resumo de tarefas">
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Cadastradas</span>
+                        <span class="stat-icon stat-icon-total" aria-hidden="true">
+                            <i class="fa-regular fa-rectangle-list"></i>
+                        </span>
+                    </div>
+                    <strong class="stat-value" id="statTotal">0</strong>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Pendentes</span>
+                        <span class="stat-icon stat-icon-pending" aria-hidden="true">
+                            <i class="fa-regular fa-clock"></i>
+                        </span>
+                    </div>
+                    <strong class="stat-value" id="statPending">0</strong>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Concluídas</span>
+                        <span class="stat-icon stat-icon-completed" aria-hidden="true">
+                            <i class="fa-regular fa-circle-check"></i>
+                        </span>
+                    </div>
+                    <strong class="stat-value" id="statCompleted">0</strong>
+                </article>
+
+                <article class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Atrasadas</span>
+                        <span class="stat-icon stat-icon-overdue" aria-hidden="true">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </span>
+                    </div>
+                    <strong class="stat-value stat-value-overdue" id="statOverdue">0</strong>
+                </article>
+            </section>
+
+            <!-- Pesquisa e filtros -->
+            <section class="controls-bar" aria-label="Pesquisa e filtros de tarefas">
+                <div class="search-box">
+                    <i class="fa-solid fa-magnifying-glass search-icon" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        id="searchInput"
+                        class="search-input"
+                        placeholder="Pesquisar por título, descrição ou categoria..."
+                        aria-label="Pesquisar tarefas"
+                    >
+                </div>
+
+                <div class="filters-wrapper">
+                    <div class="filter-pills" role="group" aria-label="Filtrar por situação">
+                        <button type="button" class="filter-pill active" data-filter="all">Todas</button>
+                        <button type="button" class="filter-pill" data-filter="pending">Pendentes</button>
+                        <button type="button" class="filter-pill" data-filter="completed">Concluídas</button>
+                        <button type="button" class="filter-pill" data-filter="overdue">Atrasadas</button>
+                    </div>
+
+                    <div class="priority-filter-box">
+                        <i class="fa-solid fa-filter priority-filter-icon" aria-hidden="true"></i>
+                        <select id="priorityFilter" class="priority-select" aria-label="Filtrar por prioridade">
+                            <option value="all">Todas prioridades</option>
+                            <option value="alta">Prioridade alta</option>
+                            <option value="media">Prioridade média</option>
+                            <option value="baixa">Prioridade baixa</option>
+                        </select>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Listagem de tarefas -->
+            <section class="tasks-section" aria-label="Lista de tarefas">
+                <div id="tasksList" class="tasks-list"></div>
+
+                <div id="emptyState" class="empty-state" hidden>
+                    <div class="empty-state-icon" aria-hidden="true">
+                        <i class="fa-solid fa-list-check"></i>
+                    </div>
+                    <p class="empty-state-text" id="emptyStateText">
+                        Não há tarefas anteriores. Comece adicionando sua primeira tarefa!
+                    </p>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal de Cadastro / Edição de Tarefa -->
+    <div id="taskModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle" hidden>
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Nova tarefa</h2>
+                <button type="button" id="btnCloseModal" class="btn-icon-close" aria-label="Fechar janela">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form id="taskForm" class="task-form" novalidate>
+                <input type="hidden" id="taskId">
+
+                <div class="form-group">
+                    <label for="taskTitle" class="form-label">Título da tarefa <span class="required">*</span></label>
+                    <input type="text" id="taskTitle" class="form-control" placeholder="Ex.: Finalizar relatório mensal" maxlength="120" required>
+                    <span class="field-error" id="titleError" role="alert"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskDescription" class="form-label">Descrição</label>
+                    <textarea id="taskDescription" class="form-control form-textarea" rows="3" placeholder="Detalhes opcionais sobre a tarefa..." maxlength="400"></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskStartDate" class="form-label">Data de início</label>
+                        <input type="date" id="taskStartDate" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskDueDate" class="form-label">Data de vencimento <span class="required">*</span></label>
+                        <input type="date" id="taskDueDate" class="form-control" required>
+                        <span class="field-error" id="dueDateError" role="alert"></span>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="taskTime" class="form-label">Horário (opcional)</label>
+                        <input type="time" id="taskTime" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="taskCategory" class="form-label">Categoria</label>
+                        <input type="text" id="taskCategory" class="form-control" placeholder="Ex.: Trabalho, Estudos, Pessoal" maxlength="40">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="taskPriority" class="form-label">Prioridade</label>
+                    <select id="taskPriority" class="form-control">
+                        <option value="baixa">Baixa</option>
+                        <option value="media" selected>Média</option>
+                        <option value="alta">Alta</option>
+                    </select>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="button" id="btnCancelModal" class="btn-secondary-pill">Cancelar</button>
+                    <button type="submit" id="btnSaveTask" class="btn-primary-pill">
+                        <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i>
+                        <span>Salvar tarefa</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de Confirmação de Exclusão -->
+    <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" hidden>
+        <div class="modal-card modal-card-sm">
+            <div class="modal-header">
+                <h2 id="confirmTitle" class="modal-title">Excluir tarefa</h2>
+                <button type="button" id="btnCloseConfirm" class="btn-icon-close" aria-label="Fechar confirmação">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="confirm-message">Tem certeza de que deseja excluir esta tarefa? Esta ação não pode ser desfeita.</p>
+            <div class="modal-actions">
+                <button type="button" id="btnCancelDelete" class="btn-secondary-pill">Cancelar</button>
+                <button type="button" id="btnConfirmDelete" class="btn-danger-pill">
+                    <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                    <span>Excluir</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast de feedback -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
